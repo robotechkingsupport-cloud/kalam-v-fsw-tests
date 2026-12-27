@@ -1,30 +1,35 @@
-# Kalam-V Flight Software (FSW) Unit Tests
+# Kalam-V (HLV-28) — Independent Conceptual Study & Verification Suite
 
-Independent C++20 verification suite for the core ascent throttle, engine-out abort watchdog, and Triple-Modular Redundancy (TMR) majority voter logic from the **Kalam-V Heavy Lunar Vehicle (HLV-28)** conceptual engineering dossier.
+Independent aerospace conceptual analysis, flight software unit tests, electrical power bus trade study, and Tsiolkovsky $\Delta v$ mass budget for the **Kalam-V Heavy Lunar Vehicle (HLV-28)**.
 
 **Author:** Rishab Kumar  
 **Contact:** robotechking.support@gmail.com
 
 ---
 
-## What Is Tested
+## Repository Contents
 
-1. **Max-Q Throttle Bucket (`compute_throttle_cmd`)**
-   - Verifies linear throttle-down from `102%` to `68%` at peak dynamic pressure (`34.2 kPa`).
-   - Verifies full `102%` thrust during normal climb phases.
-2. **Engine-Out & Abort Logic (`evaluate_abort_condition`)**
-   - Confirms nominal 9-engine core operation returns `false` (no abort).
-   - Confirms 1 healthy-sensor engine failure below `185.0 bar` is tolerated (engine-out capability).
-   - Confirms 2 concurrent engine failures trigger an immediate LAS abort (`true`).
-3. **TMR Majority Voter (`vote_tmr_command`)**
-   - Confirms normal consensus across FCC-A, FCC-B, and FCC-C returns the averaged command with fault mask `0x00`.
-   - Injects a simulated single-event upset (bit-flip) on FCC-B and confirms the voter isolates FCC-B (`fault_mask == 0x02`) while outputting the clean FCC-A/FCC-C average.
+| File | Description |
+| :--- | :--- |
+| `Kalam_V_Final_Verified_Report.pdf` | Final 7–8 page verified conceptual engineering report (reconciled thrust, mass, power trade, and FSW results) |
+| `Kalam_V_Power_Bus_and_DeltaV_Model.xlsx` | Interactive Excel model with Summary Dashboard, live Tsiolkovsky $\Delta v$ formulas, and 270 VDC vs. 28 VDC copper mass trade |
+| `test_klv_fsw.cpp` | C++20 flight software logic & unit tests (Max-Q throttle, engine-out abort watchdog, TMR majority voter) |
+| `test_output.png` | Clean MSYS2 GCC 16.2.0 verification screenshot showing all unit tests passing |
 
 ---
 
-## How to Compile & Run
+## Key Verified Figures
 
-Tested with **GCC 16.2.0 (MSYS2 UCRT64)** on Windows using strict warning flags:
+- **Corrected Liftoff Thrust:** `50,232 kN` (23 × Agni-M100 engines at 2,184 kN SL thrust each)
+- **Gross Lift-Off Mass (GLOM):** `4,850.0 metric tonnes`
+- **Reconciled Payload (SM-28 + CM-28):** `128.5 metric tonnes`
+- **Primary Power Bus:** `270 VDC` regulated vs. legacy `28 VDC` (reduces copper conductor mass over the 118.4 m run)
+
+---
+
+## Flight Software Verification (C++20)
+
+Compiled and verified with **GCC 16.2.0 (MSYS2 UCRT64)** under strict warning flags:
 
 ```bash
 g++ -std=c++20 -Wall -Wextra -Werror test_klv_fsw.cpp -o test_klv_fsw
